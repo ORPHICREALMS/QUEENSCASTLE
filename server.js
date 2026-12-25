@@ -4,7 +4,7 @@ const http=require('http'),fs=require('fs'),path=require('path'),crypto=require(
 const PORT=process.env.PORT||3000,AWAY=+process.env.AWAY_MS||120000;   // how long someone is gone before a computer queen plays for them
 const PAGE=fs.readFileSync(path.join(__dirname,'index.html')),PAGEZ=zlib.gzipSync(PAGE),ETAG='"'+crypto.createHash('md5').update(PAGE).digest('hex')+'"';
 const F=(()=>{const s=PAGE.toString('utf8'),a=s.indexOf('const F = (() => {'),b=s.indexOf("if (typeof module !== 'undefined')");return new Function(s.slice(a,b)+';return F')()})();
-const QUEENS=9,HUES=10,MOST=6,LEVELS=['easy','medium','hard'],DAY=864e5;
+const QUEENS=9,HUES=9,MOST=6,LEVELS=['easy','medium','hard'],DAY=864e5;
 const rooms=new Map();
 const rid=()=>crypto.randomBytes(12).toString('hex');
 const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;

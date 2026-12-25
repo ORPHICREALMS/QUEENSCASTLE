@@ -308,7 +308,7 @@ const ART={"wisps": ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAADIAAAABQCAQA
 const $=s=>document.querySelector(s);
 const el=(t,p,...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k.filter(x=>x!=null&&x!==false));return e};
 const opt={version:'pawns',players:2,level:'easy',run:'free',tower:10,queen:0,you:0,hue:0};
-const HUES=[['WHITE GREY','#d9d6cf'],['SILVER','#b3b0aa'],['GREY','#85827d'],['DARK GREY','#57554f'],['CHARCOAL','#35332f'],['STRAW','#d8c57e'],['OLD GOLD','#b59a4a'],['ANTIQUE GOLD','#8f7732'],['BROWN','#6b4f39'],['DARK BROWN','#453224']];
+const HUES=[['WHITE GREY','#d9d6cf'],['SAGE GREEN','#a3bd7c'],['GREY','#85827d'],['OLIVE GREEN','#535722'],['CHARCOAL','#0f0e0c'],['STRAW','#e6d17c'],['OLD GOLD','#b7841f'],['CINNAMON BROWN','#a35c36'],['BURGUNDY','#5b1f1c']];
 const CHOICES={version:[['pawns','QUEEN + 9 PAWNS'],['generals','QUEEN + 2 GENERALS']],players:[2,3,4,5,6,7,8,9].map(n=>[n,n]),
  level:[['easy','EASY'],['medium','MEDIUM'],['hard','HARD']],run:[['free','ANY FREE SQUARE'],['safe','ONLY A SAFE SQUARE']],tower:[[0,'NOTHING'],[5,'1 PAWN EVERY 5 TURNS'],[10,'1 PAWN EVERY 10 TURNS']],queen:[[0,'USUAL'],[3,'3'],[5,'5']]};
 function setupDraw(){
@@ -399,14 +399,15 @@ function bake(){
   const X=q%10*b.M,Y=(q/10|0)*b.M;b.x.save();b.x.beginPath();b.x.rect(X,Y,b.M,b.M);b.x.clip();moment(b.x,b.w,b.k,q,X+2*b.P,Y+2*b.P,b.S,b.P,sheet(b.c,b.P));b.x.restore();b.q++}
 }
 /* one slow clock paints every wisp, 30 times a second. air = the wisps on the board, small = the ones in lists and buttons */
-const SOFT=.85,still=matchMedia('(prefers-reduced-motion:reduce)');
+const SOFT=.64,GLINT=.9,LIT={'#0f0e0c':'#3d3b36'},   // how see-through the smoke is, how strong the glints are, a lighter glint for charcoal
+ still=matchMedia('(prefers-reduced-motion:reduce)');
 let air=[],small=[],ready=false,ticked=0,airDirty=true;
 function puff(x,c,n,cx,cy,size,now,few){
  const dur=2.8+(n*7%5)*.3,t=still.matches?0:now/1000+n*.73,f=Math.floor(t/dur%1*40),a=t/(dur*1.6)%1*Math.PI*2,im=wisp(c,n%strips.length),w=im.width/40,left=cx+Math.cos(a)*size*.12-size/2,top=cy+Math.sin(a)*size*.12-size/2;
- x.drawImage(im,f*w,0,w,im.height,left,top,size,size);
+ x.globalAlpha=SOFT;x.drawImage(im,f*w,0,w,im.height,left,top,size,size);
  if(few===undefined||still.matches)return;
- const b=sparkle(c,n%strips.length,Math.round(size),x.canvas.width,few),q=(Math.floor(t/dur)+(n>>2)&1)*40+f;
- if(q<b.q)x.drawImage(b.cv,q%10*b.M,(q/10|0)*b.M,b.M,b.M,Math.round(left)-2*b.P,Math.round(top)-2*b.P,b.M,b.M);
+ const b=sparkle(LIT[c]||c,n%strips.length,Math.round(size),x.canvas.width,few),q=(Math.floor(t/dur)+(n>>2)&1)*40+f;
+ x.globalAlpha=GLINT;if(q<b.q)x.drawImage(b.cv,q%10*b.M,(q/10|0)*b.M,b.M,b.M,Math.round(left)-2*b.P,Math.round(top)-2*b.P,b.M,b.M);
 }
 function demon(c,n){
  const cv=el('canvas',{width:114,height:114}),d=el('span',{className:'imp'},cv);small.push({cv,x:cv.getContext('2d'),c,n,fresh:true});return d;
@@ -417,7 +418,7 @@ function tick(now){
  small=small.filter(d=>d.cv.isConnected);
  for(const d of small){if(!d.cv.offsetParent||(still.matches&&!d.fresh))continue;d.fresh=false;d.x.clearRect(0,0,114,114);puff(d.x,d.c,d.n,57,57,92,now)}
  if($('#game').hidden||(still.matches&&!airDirty))return;airDirty=false;
- const cv=$('#air'),x=cv.getContext('2d'),W=cv.width;x.globalAlpha=1;x.clearRect(0,0,W,cv.height);x.globalAlpha=SOFT;
+ const cv=$('#air'),x=cv.getContext('2d'),W=cv.width;x.clearRect(0,0,W,cv.height);
  bake();
  for(const a of air)puff(x,a.c,a.n,a.x*W,a.y*W,a.s*W,now,a.few);
 }
